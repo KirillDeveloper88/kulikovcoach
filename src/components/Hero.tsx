@@ -198,17 +198,33 @@ export function Hero() {
 
   useEffect(() => {
     if (reduced) return
+    // Параллакс включаем только в двухколоночной раскладке (десктоп).
+    // На мобильном сцена стоит внизу hero, и сдвиг вниз уводит фото
+    // с бейджами под бегущую строку — там эффект отключаем.
+    const wide = window.matchMedia('(min-width: 1101px)')
     let raf = 0
+
     const upd = () => {
       raf = 0
       const y = window.scrollY
-      if (y > window.innerHeight * 1.2) return
+      if (!wide.matches || y > window.innerHeight * 1.2) {
+        if (stage.current) stage.current.style.transform = ''
+        if (ghost.current) ghost.current.style.transform = ''
+        return
+      }
       if (stage.current) stage.current.style.transform = `translateY(${y * 0.1}px)`
       if (ghost.current) ghost.current.style.transform = `translateY(${y * 0.18}px)`
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(upd) }
+    const onResize = () => { if (!raf) raf = requestAnimationFrame(upd) }
+
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
+    wide.addEventListener('change', onResize)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      wide.removeEventListener('change', onResize)
+      if (raf) cancelAnimationFrame(raf)
+    }
   }, [reduced])
 
   return (
