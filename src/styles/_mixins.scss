@@ -1,0 +1,15 @@
+@mixin container {
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+@mixin bp($w) {
+  @media (max-width: $w) { @content; }
+}
+
+@mixin mono-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
