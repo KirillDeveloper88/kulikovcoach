@@ -142,14 +142,18 @@ function Ticker() {
 
 /* ---------- Подгонка строк заголовка по ширине ----------
    Ширину меряем на скрытой копии строки при эталонном кегле, поэтому сама
-   строка не «прыгает» и замер не зависит от анимаций, шрифта и ширины экрана. */
+   строка не «прыгает» и замер не зависит от анимаций, шрифта и ширины экрана.
+   Слушаем resize окна, а не ResizeObserver: подгонка меняет высоту заголовка,
+   и наблюдатель за собственным размером зацикливал бы кадры. */
 function useFitTitle(ref: React.RefObject<HTMLHeadingElement | null>, key: string) {
   useLayoutEffect(() => {
     const h1 = ref.current
     if (!h1) return
     let width = 0
+    let raf = 0
 
     const fit = () => {
+      raf = 0
       const w = h1.clientWidth
       if (!w || w === width) return
       width = w
@@ -176,12 +180,18 @@ function useFitTitle(ref: React.RefObject<HTMLHeadingElement | null>, key: strin
       }
     }
 
-    fit()
-    document.fonts?.ready.then(() => { width = 0; fit() }).catch(() => {})
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(fit) }
 
-    const ro = new ResizeObserver(fit)
-    ro.observe(h1)
-    return () => ro.disconnect()
+    schedule()
+    document.fonts?.ready.then(() => { width = 0; schedule() }).catch(() => {})
+
+    window.addEventListener('resize', schedule)
+    window.addEventListener('orientationchange', schedule)
+    return () => {
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('orientationchange', schedule)
+      if (raf) cancelAnimationFrame(raf)
+    }
   }, [ref, key])
 }
 
