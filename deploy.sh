@@ -21,14 +21,14 @@ git add -A
 git -c user.name="$(git -C .. config user.name)" \
     -c user.email="$(git -C .. config user.email)" \
     commit -q -m "Deploy: сборка сайта"
-git push --force origin gh-pages:gh-pages
+git push --force "$REMOTE" gh-pages:gh-pages
 cd ..
 
 if [ "$1" != "--site" ]; then
   echo "→ публикация исходников в main"
-  git push origin main
+  git push "$REMOTE" main
 fi
 
 echo
-echo "Готово. Сайт: https://$(git remote get-url origin | sed -E 's#.*github.com[:/]([^/]+)/.*#\1#').github.io/$REPO/"
+echo "Готово. Сайт: https://$(echo "$REMOTE" | sed -E 's#.*github.com[:/]([^/]+)/.*#\1#').github.io/$REPO/"
 echo "Обновление занимает 1–2 минуты."

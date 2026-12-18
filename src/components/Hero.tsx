@@ -268,19 +268,22 @@ export function Hero() {
         </div>
 
         <div className="hero-stage" ref={stage}>
-          <svg className="hero-ring" viewBox="0 0 560 560" aria-hidden="true">
-            <circle cx="280" cy="280" r="252" fill="none" stroke="rgba(126,178,255,.18)" strokeWidth="1.5" strokeDasharray="3 10" />
-            <circle cx="280" cy="280" r="208" fill="none" stroke="rgba(53,224,255,.14)" strokeWidth="1" />
-            {Array.from({ length: 12 }, (_, i) => {
-              const a = (Math.PI / 6) * i
-              const x1 = 280 + 240 * Math.cos(a), y1 = 280 + 240 * Math.sin(a)
-              const x2 = 280 + 252 * Math.cos(a), y2 = 280 + 252 * Math.sin(a)
-              return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(53,224,255,.4)" strokeWidth="2" />
-            })}
-          </svg>
           <div className="hero-photo">
-            <div className="hero-photo-glow" aria-hidden="true" />
             <div className="hero-photo-frame">
+              {/* кольцо и свечение живут внутри обёртки фото — центрируются по ней */}
+              <div className="hero-photo-aura" aria-hidden="true">
+                <svg className="hero-ring" viewBox="0 0 560 560">
+                  <circle cx="280" cy="280" r="252" fill="none" stroke="rgba(126,178,255,.18)" strokeWidth="1.5" strokeDasharray="3 10" />
+                  <circle cx="280" cy="280" r="208" fill="none" stroke="rgba(53,224,255,.14)" strokeWidth="1" />
+                  {Array.from({ length: 12 }, (_, i) => {
+                    const a = (Math.PI / 6) * i
+                    const x1 = 280 + 240 * Math.cos(a), y1 = 280 + 240 * Math.sin(a)
+                    const x2 = 280 + 252 * Math.cos(a), y2 = 280 + 252 * Math.sin(a)
+                    return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(53,224,255,.4)" strokeWidth="2" />
+                  })}
+                </svg>
+              </div>
+              <div className="hero-photo-glow" aria-hidden="true" />
               <span className="hero-photo-tag">{c.hero.photo.tag}</span>
               <img
                 className="hero-photo-img"
